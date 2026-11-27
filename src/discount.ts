@@ -17,7 +17,10 @@ export function parseDecimal(
   if (text === "") return { ok: false, message: `กรุณากรอก${label}` };
   const match = /^(-?)(\d+\.?\d*|\.\d+)$/.exec(text);
   if (!match) {
-    return { ok: false, message: `${label}ต้องเป็นตัวเลขเท่านั้น` };
+    return {
+      ok: false,
+      message: `${label}ต้องเป็นตัวเลขเท่านั้น (ไม่ต้องใส่จุลภาค)`,
+    };
   }
   const negative = match[1] === "-";
   const [whole = "", fraction = ""] = (match[2] ?? "").split(".");

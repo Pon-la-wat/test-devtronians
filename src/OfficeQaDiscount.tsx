@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { calculate, parsePercent, parsePrice } from "./discount";
 
@@ -16,6 +16,8 @@ export function OfficeQaDiscount() {
   const [priceError, setPriceError] = useState("");
   const [percentError, setPercentError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const priceRef = useRef<HTMLInputElement>(null);
+  const percentRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -35,6 +37,8 @@ export function OfficeQaDiscount() {
     setPriceError(p.ok ? "" : p.message);
     setPercentError(d.ok ? "" : d.message);
     setResult(p.ok && d.ok ? calculate(p.units, d.units) : null);
+    if (!p.ok) priceRef.current?.focus();
+    else if (!d.ok) percentRef.current?.focus();
   }
 
   function clear() {
@@ -53,6 +57,7 @@ export function OfficeQaDiscount() {
           <label htmlFor="price">ราคา (บาท)</label>
           <input
             id="price"
+            ref={priceRef}
             type="text"
             inputMode="decimal"
             autoComplete="off"
@@ -71,6 +76,7 @@ export function OfficeQaDiscount() {
           <label htmlFor="percent">ส่วนลด (%)</label>
           <input
             id="percent"
+            ref={percentRef}
             type="text"
             inputMode="decimal"
             autoComplete="off"

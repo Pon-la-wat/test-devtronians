@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { App } from "../src/App";
+import { parsePercent, parsePrice } from "../src/discount";
 
 afterEach(cleanup);
 
@@ -106,8 +107,12 @@ describe("office QA discount", () => {
     expect(screen.getByText("กรุณากรอกส่วนลด")).toBeTruthy();
     expect(shown()).toEqual({ discount: null, net: null });
     await calc("abc", "1e2");
-    expect(screen.getByText("ราคาต้องเป็นตัวเลขเท่านั้น")).toBeTruthy();
-    expect(screen.getByText("ส่วนลดต้องเป็นตัวเลขเท่านั้น")).toBeTruthy();
+    expect(
+      screen.getByText("ราคาต้องเป็นตัวเลขเท่านั้น (ไม่ต้องใส่จุลภาค)"),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("ส่วนลดต้องเป็นตัวเลขเท่านั้น (ไม่ต้องใส่จุลภาค)"),
+    ).toBeTruthy();
     expect(shown()).toEqual({ discount: null, net: null });
   });
 
@@ -154,10 +159,53 @@ describe("office QA discount", () => {
     expect((price as HTMLInputElement).value).toBe("");
   });
 
-  it("[EX-8] the old home page is unchanged and the new page needs no sign-in", () => {
+  it("[EX-8] the old home and About pages are unchanged and the new page needs no sign-in", () => {
     render(<App path="/" />);
     expect(
       screen.getByRole("heading", { level: 1, name: "Devtronians" }),
     ).toBeTruthy();
+    cleanup();
+    render(<App path="/about" />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "เกี่ยวกับเรา" }),
+    ).toBeTruthy();
+    cleanup();
+    render(<App path="/office-qa-discount" />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "คำนวณส่วนลดและราคาสุทธิ" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "คำนวณ" })).toBeTruthy();
+    expect(screen.queryByText(/เข้าสู่ระบบ|password|รหัสผ่าน/i)).toBeNull();
+  });
+
+  it("[EX-4] focus moves to the first invalid field after a failed submit", async () => {
+    const { calc, price, percent } = setup();
+    await calc("100", "101");
+    expect(document.activeElement).toBe(percent);
+    await calc("-5", "101");
+    expect(document.activeElement).toBe(price);
+  });
+
+  it.each([
+    ["-1", "ส่วนลดต้องไม่ติดลบ"],
+    ["100.01", "ส่วนลดต้องไม่เกิน 100"],
+    ["1,250", "ส่วนลดต้องเป็นตัวเลขเท่านั้น (ไม่ต้องใส่จุลภาค)"],
+  ])("[EX-4] discount %s is rejected", (value, message) => {
+    expect(parsePercent(value)).toEqual({ ok: false, message });
+  });
+
+  it.each([
+    ["1000000000.00", "ราคาต้องไม่เกิน 999,999,999.99 บาท"],
+    ["1000000000", "ราคาต้องไม่เกิน 999,999,999.99 บาท"],
+    ["999999999.995", "ราคาต้องมีทศนิยมไม่เกิน 2 ตำแหน่ง"],
+    ["1,250", "ราคาต้องเป็นตัวเลขเท่านั้น (ไม่ต้องใส่จุลภาค)"],
+  ])("[EX-5] price %s is rejected", (value, message) => {
+    expect(parsePrice(value)).toEqual({ ok: false, message });
+  });
+
+  it("[EX-3] '-0' is accepted as zero for both fields", () => {
+    expect(parsePrice("-0")).toEqual({ ok: true, units: 0n });
+    expect(parsePercent("-0.00")).toEqual({ ok: true, units: 0n });
+    expect(parsePercent("100.00")).toEqual({ ok: true, units: 10_000n });
   });
 });
