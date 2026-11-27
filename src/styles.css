@@ -88,6 +88,55 @@ body {
   }
 }
 
+.calc {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 1.5rem 1rem 2rem;
+  max-width: 32rem;
+  margin: 0 auto;
+  font-family: "Segoe UI", "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.calc .field {
+  margin-bottom: 1rem;
+}
+
+.calc label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.calc input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem;
+  font-size: 1rem;
+}
+
+.calc .error {
+  margin: 0.25rem 0 0;
+  color: #ffb3b3;
+}
+
+.calc .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.calc button {
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+}
+
+.calc .result dd {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand {
     animation: none;
